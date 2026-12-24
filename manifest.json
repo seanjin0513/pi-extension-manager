@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "local.pi-extension-manager",
+  "name": "Pi 扩展管理器",
+  "version": "0.1.2",
+  "description": "从 npm 安装、检查更新、更新和卸载 Pi Coding Agent 扩展。",
+  "main": "main.js",
+  "ui": { "panel": "renderer/index.html", "title": "Pi 扩展管理器" },
+  "contributes": {
+    "commands": [{
+      "id": "pi-extension-manager.open",
+      "title": "打开 Pi 扩展管理器",
+      "keywords": ["npm", "extensions", "扩展", "安装", "更新"]
+    }],
+    "agentExtensions": ["agent/loader.ts"],
+    "settings": [{
+      "key": "npmPath",
+      "type": "string",
+      "default": "",
+      "title": "npm 绝对路径（留空自动检测，支持 npm、npm.cmd 或 npm-cli.js）"
+    }]
+  },
+  "permissions": ["ui.panel", "agent.extension"],
+  "engines": { "piDesktop": ">=0.25.1" },
+  "activationEvents": ["onStartup", "onCommand:pi-extension-manager.open"]
+}

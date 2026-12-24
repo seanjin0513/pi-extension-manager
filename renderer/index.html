@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="pi-plugin-chrome" content="v2">
+  <title>Pi 扩展管理器</title>
+  <style>
+    :root { color-scheme: dark; --bg:#141816; --surface:#1c211e; --raised:#242b26; --fg:#edf3ee; --muted:#9caaa0; --border:#344037; --accent:#a6dfb3; --ink:#112b1a; --warn:#efcc8e; --error:#ffa7a0; }
+    :root[data-base="light"] { color-scheme:light; --bg:#f5f7f3; --surface:#fff; --raised:#edf2eb; --fg:#1f3025; --muted:#627368; --border:#d9e1d7; --accent:#287a43; --ink:#fff; --warn:#855b17; --error:#a62e29; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:calc(var(--pi-plugin-titlebar-height, 0px) + 28px) 30px 24px; background:var(--bg); color:var(--fg); font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:960px; margin:auto; }
+    header { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:26px; }
+    .eyebrow { margin:0 0 5px; color:var(--accent); font-size:11px; letter-spacing:0.14em; font-weight:700; }
+    h1 { margin:0; font-size:28px; line-height:1.35; letter-spacing:-.04em; font-weight:650; }
+    h2 { margin:0; font-size:16px; font-weight:600; }
+    p { margin:6px 0 0; color:var(--muted); }
+    .badge { border:1px solid var(--border); border-radius:99px; padding:5px 11px; white-space:nowrap; color:var(--muted); font-size:12px; }
+    .card { padding:22px; margin:0 0 18px; background:var(--surface); border:1px solid var(--border); border-radius:15px; }
+    label { display:block; margin-bottom:9px; font-size:14px; font-weight:600; }
+    .input-row { display:flex; gap:10px; }
+    input { min-width:0; flex:1; padding:11px 13px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--fg); font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    input::placeholder { color:var(--muted); opacity:.8; }
+    button { border:1px solid var(--border); padding:9px 15px; border-radius:8px; background:var(--raised); color:var(--fg); font:inherit; font-size:13px; font-weight:550; cursor:pointer; white-space:nowrap; }
+    button.primary { border-color:transparent; background:var(--accent); color:var(--ink); }
+    button:hover:not(:disabled) { filter:brightness(1.08); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .help { font-size:12px; margin-top:10px; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:15px; }
+    .count { font:12px ui-monospace,SFMono-Regular,monospace; color:var(--muted); margin-left:8px; }
+    .empty { text-align:center; padding:36px 15px 42px; border:1px dashed var(--border); border-radius:10px; }
+    .empty-mark { display:inline-grid; place-items:center; width:40px; height:40px; margin-bottom:10px; background:var(--raised); color:var(--accent); border-radius:12px; font:24px/1 ui-monospace,monospace; }
+    .empty strong { display:block; font-size:14px; }
+    .empty p { font-size:13px; }
+    .package { padding:17px 0; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .package:first-child { border-top:0; padding-top:5px; }
+    .package-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; flex:none; }
+    button.danger { color:var(--error); }
+    #remove-name { display:block; margin-top:15px; overflow-wrap:anywhere; }
+    .package:last-child { padding-bottom:0; }
+    .package-info { min-width:0; }
+    .package-name { font:600 14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+    .package p { margin-top:3px; font-size:12px; overflow-wrap:anywhere; }
+    .version { color:var(--muted); font:12px/1.7 ui-monospace,SFMono-Regular,monospace; margin-top:7px; }
+    .version .new { color:var(--accent); }
+    .restart { margin-bottom:18px; padding:13px 17px; color:var(--warn); background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--warn); border-radius:8px; font-size:13px; }
+    [hidden] { display:none !important; }
+    .status { display:flex; align-items:center; gap:9px; min-height:24px; font-size:12px; color:var(--muted); }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); flex:none; }
+    .status[data-busy="true"] .dot { animation:pulse 1s ease-in-out infinite alternate; }
+    .error { color:var(--error); font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    #error { padding:12px 0; margin:0; }
+    details { margin-top:17px; padding-top:15px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; }
+    summary { cursor:pointer; }
+    .runtime { display:grid; grid-template-columns:58px minmax(0,1fr); gap:5px 10px; margin:12px 0 0; }
+    dt { color:var(--muted); } dd { margin:0; overflow-wrap:anywhere; font-family:ui-monospace,SFMono-Regular,monospace; }
+    footer { font-size:11px; color:var(--muted); margin-top:22px; }
+    dialog { max-width:460px; width:calc(100% - 40px); padding:25px; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--fg); }
+    dialog::backdrop { background:#0009; backdrop-filter:blur(3px); }
+    dialog p { margin-top:13px; font-size:13px; }
+    #confirm-spec { display:block; margin-top:15px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:7px; overflow-wrap:anywhere; }
+    .dialog-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:23px; }
+    @keyframes pulse { to { opacity:.25; } }
+    @media (prefers-reduced-motion:reduce) { .status[data-busy="true"] .dot { animation:none; } }
+    @media (max-width:560px) { body { padding-right:16px; padding-left:16px; } header { gap:10px; } h1 { font-size:23px; } .card { padding:17px; } .input-row { flex-direction:column; } .badge { display:none; } .package { align-items:flex-start; } }
+    @media (max-width:560px) { .package { flex-direction:column; gap:12px; } .package-actions { align-self:flex-end; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><div><p class="eyebrow">PI CODING AGENT / EXTENSIONS</p><h1>让扩展触手可及</h1><p>在 PI-Desktop 中安装和更新 npm 上的 Pi 扩展。</p></div><span class="badge">npm 包管理</span></header>
+  <div id="restart" class="restart" hidden>扩展已变更。请在当前任务完成后重启 PI-Desktop，使新版本生效。</div>
+  <section class="card" aria-labelledby="install-label">
+    <form id="install-form"><label id="install-label" for="spec">安装扩展</label><div class="input-row"><input id="spec" name="spec" placeholder="包名 或 pi install npm:包名" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="install-help"><button class="primary" id="install" type="submit" disabled>安装扩展</button></div><p class="help" id="install-help">支持粘贴 pi install npm:包名，也支持包名、版本号和 latest / next 标签。仅接受声明 pi.extensions 的包。</p></form>
+  </section>
+  <section class="card" aria-labelledby="installed-title"><div class="section-title"><h2 id="installed-title">已安装<span id="count" class="count">0</span></h2><button id="check" type="button" disabled>检查更新</button></div><div id="packages"><div class="empty"><span class="empty-mark" aria-hidden="true">+</span><strong>正在读取扩展列表</strong><p>请稍候</p></div></div></section>
+  <div id="status" class="status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="message">正在连接插件</span></div>
+  <pre id="error" class="error" role="alert" hidden></pre>
+  <button id="retry" type="button" hidden>重新连接</button>
+  <details><summary>运行环境与存储位置</summary><dl class="runtime"><dt>Node</dt><dd id="node">检测中</dd><dt>npm</dt><dd id="npm">检测中</dd><dt>数据</dt><dd id="data-dir">读取中</dd></dl><p>找不到 npm 时，可在 PI-Desktop 的此插件设置中指定 npm 绝对路径，然后点击重新连接。</p><button id="refresh" type="button">刷新环境</button></details>
+  <footer>仅安装你信任的扩展。npm 安装脚本已禁用，扩展启用后拥有 Agent 的代码执行能力。<br>此处只管理经本插件安装的扩展。更新检查以 npm 的 latest 标签为准。</footer>
+</main>
+<dialog id="trust-dialog" aria-labelledby="trust-title" aria-describedby="trust-description"><h2 id="trust-title">确认信任此扩展</h2><code id="confirm-spec"></code><p id="trust-description">安装后的扩展将在 Agent 进程内运行，可读取文件、执行命令和访问网络。请确认包名、发布者与来源可信。</p><p>安装时禁用 npm 生命周期脚本。依赖安装脚本的扩展可能无法工作。完成后需要重启 PI-Desktop。</p><div class="dialog-actions"><button id="cancel" type="button">取消</button><button id="approve" class="primary" type="button">信任并继续</button></div></dialog>
+<dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-description"><h2 id="remove-title">确认卸载扩展</h2><code id="remove-name"></code><p id="remove-description">将移除该扩展的安装记录和加载入口。已运行的扩展会在重启 PI-Desktop 后停止，届时清理该包的当前版本及历史版本文件。</p><p>其他扩展不受影响。扩展自己创建的数据和全局 npm 包会保留。</p><div class="dialog-actions"><button id="remove-cancel" type="button">取消</button><button id="remove-approve" class="danger" type="button">确认卸载</button></div></dialog>
+<script src="panel.js"></script>
+</body>
+</html>
